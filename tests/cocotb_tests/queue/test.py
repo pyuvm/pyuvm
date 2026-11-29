@@ -3,7 +3,6 @@ from cocotb.clock import Clock
 from cocotb.triggers import FallingEdge, Timer
 
 from pyuvm import *
-from pyuvm._utils import cocotb_version_info
 
 
 class CocotbProxy:
@@ -190,21 +189,20 @@ async def nowait_tests(dut):
         pass
 
 
-def task_done(task):
-    # cocotb 1.6 has no Task.done(); it only has the _finished property
-    return task.done() if cocotb_version_info >= (1, 7) else task._finished
-
-
 @cocotb.test()
 async def peek_wakes_waiting_getter(dut):
     """A blocked peek must not leave a blocked get asleep on a non-empty queue"""
     qq = UVMQueue(maxsize=1)
-    peeker = cocotb.start_soon(qq.peek())
-    getter = cocotb.start_soon(qq.get())
+    results = {}
+
+    # record the values here: the Task API to read them differs in cocotb 1.6
+    async def record(name, coro):
+        results[name] = await coro
+
+    cocotb.start_soon(record("peek", qq.peek()))
+    cocotb.start_soon(record("get", qq.get()))
     await Timer(1, "us")
     qq.put_nowait(7)
     await Timer(1, "us")
-    assert task_done(peeker)
-    assert task_done(getter), "get() still blocked although the queue holds an item"
-    assert peeker.result() == 7
-    assert getter.result() == 7
+    assert "get" in results, "get() still blocked although the queue holds an item"
+    assert results == {"peek": 7, "get": 7}
