@@ -1,7 +1,6 @@
 [build-system]
 requires = [
-    "setuptools>=61",
-    "wheel",
+    "setuptools>=77",
     "setuptools-git-versioning>=3.0,<4",
 ]
 build-backend = "setuptools.build_meta"
@@ -46,8 +45,8 @@ dev = [
     {include-group = "tests"},
 ]
 tests = [
-    "pytest",
-    "coverage",
+    "pytest>=7.0",
+    "coverage>=5.0",
 ]
 docs = [
     "cocotb>=2.0.1",
@@ -58,6 +57,7 @@ docs = [
 ]
 
 [tool.uv.dependency-groups]
+dev = {requires-python = ">=3.11"}
 docs = {requires-python = ">=3.11"}
 
 [tool.ruff]
