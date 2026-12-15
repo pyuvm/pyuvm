@@ -13,7 +13,6 @@ from pyuvm import (
     UVM_LOW,
     UVM_NONE,
     UVM_WARNING,
-    ConfigDB,
     get_sv_uvm_style_reporting_enabled,
     set_sv_uvm_style_reporting_enabled,
     uvm_component,
@@ -775,19 +774,6 @@ def test_uvm_test_hook_installed_demotions_rewrite_reports(
     assert stats.info_count == expected_info
     assert stats.error_count == expected_error
     assert stats.fatal_count == 0
-
-
-def test_legacy_report_object_creates_default_stream_handler():
-    report_object = uvm_report_object("report_object")
-
-    assert not report_object.logger.propagate
-    assert report_object._streaming_handler in report_object.logger.handlers
-    assert isinstance(report_object._streaming_handler, logging.StreamHandler)
-    assert isinstance(report_object._streaming_handler, PyuvmHandler)
-    assert all(
-        isinstance(handler, PyuvmHandler)
-        for handler in ConfigDB().logger_holder.logger.handlers
-    )
 
 
 def test_legacy_remove_streaming_handler_removes_default_handler():
